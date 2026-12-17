@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Bible Study 後台</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <!-- 介面一律用 LinFamily 共用後台 Engine（shared/admin/admin.v1.*），本頁不自訂樣式 -->
+  <link rel="stylesheet" href="https://linfamily.pages.dev/shared/admin/admin.v1.css?v=8">
+  <script src="https://linfamily.pages.dev/shared/admin/admin.v1.js?v=6"></script>
+</head>
+<body style="margin:0">
+<div id="lfAdmin"></div>
+<script type="module">
+  import { firebase, SDK, COL_SERIES, COL_SERMONS, loadSeed, audioUrl } from './js/bs-data.js';
+  const root = document.getElementById('lfAdmin');
+  const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999) || a.id.localeCompare(b.id);
+  const fail = t => { throw Error(t); };
+
+  // ---- 音檔：後台用「每行一段：段落名稱 | 網址」編輯；資料庫只存來源＋id ----
+  function parseAudio(src) {
+    src = (src || '').trim();
+    if (!src || src === '待續') return null;
+    let u; try { u = new URL(src); } catch (_) { fail('不是有效的網址：' + src); }
+    if (/(^|\.)archive\.org$/.test(u.hostname)) {
+      const seg = u.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+      const i = seg.findIndex(x => x === 'download' || x === 'items' || x === 'details');
+      if (i >= 0 && seg[i + 1]) {
+        const file = seg.slice(i + 2).join('/');
+        if (!file) fail('請貼 archive.org 的 mp3 檔案網址，不是項目頁：' + src);
+        return { provider: 'archive', item: seg[i + 1], file };
+      }
+    }
+    if (u.hostname === 'tinyurl.com') fail('請不要用短網址，貼原始網址');
+    const drive = u.hostname === 'drive.google.com' && u.pathname.match(/\/file\/d\/([^/]+)/);
+    if (drive) return { provider: 'drive', fileId: drive[1] };
+    if (u.protocol !== 'https:') fail('只接受 https 網址');
+    return { provider: 'url', url: u.href };
+  }
+  const partsToText = parts => (parts || []).map(p => (p.label || 'LISTEN NOW') + ' | ' + (p.audio ? audioUrl(p.audio) : '待續')).join('\n');
+  function textToParts(text, sermonId, old = []) {
+    const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) fail('至少要一行音檔（還沒有音檔就寫「LISTEN NOW | 待續」）');
+    if (lines.length > 20) fail('最多 20 段');
+    return lines.map((line, i) => {
+      const bar = line.indexOf('|');
+      const label = bar >= 0 ? line.slice(0, bar).trim() : (lines.length > 1 ? 'PART ' + 'ABCDEFGHIJKLMNOPQRST'[i] : 'LISTEN NOW');
+      const src = bar >= 0 ? line.slice(bar + 1) : line;
+      return { id: old[i]?.id || sermonId + '-' + 'abcdefghijklmnopqrst'[i], label: label || 'LISTEN NOW', audio: parseAudio(src) };
+    });
+  }
+
+  let app, fs, db, au;
+  try { ({ app, fs, db } = await firebase()); au = await import(SDK + 'firebase-auth.js'); }
+  catch (e) { root.textContent = '無法載入 Firebase（網路被擋或離線）。'; throw e; }
+  const auth = au.getAuth(app);
+  await auth.authStateReady();
+  const user = auth.currentUser;
+  const stamp = () => ({ updatedAt: fs.serverTimestamp(), updatedBy: user.email.toLowerCase() });
+
+  // 管理員才讀得到草稿；讀取失敗＝沒有權限
+  let series = [], sermons = [], access = '', denied = '';
+  if (user) {
+    try {
+      const [s, m] = await Promise.all([fs.getDocs(fs.collection(db, COL_SERIES)), fs.getDocs(fs.collection(db, COL_SERMONS))]);
+      series = s.docs.map(d => ({ ...d.data(), id: d.id })).sort(byOrder);
+      sermons = m.docs.map(d => ({ ...d.data(), id: d.id })).sort(byOrder);
+      access = 'ok';
+    } catch (e) { denied = e.code === 'permission-denied' ? '這個帳號（' + user.email + '）沒有 Bible Study 後台權限，需要 LinFamily admin。' : '讀取失敗：' + (e.code || e.message); }
+  }
+
+  const sermonSchema = [
+    { key: 'title', label: '標題', required: true, placeholder: '神蹟與真神 13｜…' },
+    { key: 'chapter', label: '章節標籤', placeholder: 'SIGN 07' },
+    { key: 'verse', label: '經文', placeholder: '📖約11:1-44' },
+    { key: 'date', label: '日期', type: 'date' },
+    { key: 'desc', label: '說明', type: 'textarea' },
+    { key: 'audioText', label: '音檔（每行一段：段落名稱 | 網址；archive.org 任何網址格式都會自動轉成穩定格式；還沒有就寫「待續」）', type: 'textarea', required: true, placeholder: 'LISTEN NOW | https://archive.org/download/clcseniors-261126/CLCSeniors 261126.mp3' },
+    { key: 'published', label: '公開（關閉＝草稿，只有後台看得到）', type: 'switch' }
+  ];
+  const sermonCategory = s => ({
+    id: 'sermons-' + s.id, icon: '📖', title: s.name || s.title, desc: (s.tagline || s.subtitle || '') + (s.published === false ? '（草稿）' : ''), type: 'list', itemName: '講道',
+    schema: sermonSchema, toggleKey: 'published', searchKeys: ['title', 'chapter', 'verse', 'desc'],
+    rowTitle: m => m.title, rowSub: m => [m.chapter, m.verse, m.date].filter(Boolean).join(' · '),
+    rowBadge: m => (m.parts || []).some(p => !p.audio) ? '待續' : (m.parts || []).some(p => p.audio?.provider === 'drive') ? 'Drive' : '',
+    async load() {
+      const m = await fs.getDocs(fs.query(fs.collection(db, COL_SERMONS), fs.where('seriesId', '==', s.id)));
+      return m.docs.map(d => ({ ...d.data(), id: d.id, audioText: partsToText(d.data().parts) })).sort(byOrder);
+    },
+    async save(item) {
+      const ref = item.id ? fs.doc(db, COL_SERMONS, item.id) : null;
+      if (ref && Object.keys(item).length === 2 && 'published' in item) return fs.updateDoc(ref, { published: item.published, ...stamp() }); // 列表上的開關
+      const cur = ref ? (await fs.getDoc(ref)).data() || {} : null;
+      const merged = { ...(cur || {}), ...item };
+      if (!String(merged.title || '').trim()) fail('請填標題');
+      let id = item.id;
+      if (!id) {
+        const base = s.id + '-' + String(merged.date || new Date().toISOString().slice(0, 10)).replace(/-/g, '');
+        id = base; let n = 2; while (sermons.some(x => x.id === id) || (await fs.getDoc(fs.doc(db, COL_SERMONS, id))).exists()) id = base + '-' + n++;
+      }
+      const all = (await fs.getDocs(fs.query(fs.collection(db, COL_SERMONS), fs.where('seriesId', '==', s.id)))).docs.map(d => d.data());
+      const d = {
+        seriesId: s.id, order: cur?.order ?? Math.max(0, ...all.map(x => x.order || 0)) + 1,
+        chapter: String(merged.chapter || ''), title: String(merged.title).trim(), verse: String(merged.verse || ''), desc: String(merged.desc || ''),
+        date: merged.date || null, published: merged.published !== false,
+        parts: textToParts(merged.audioText ?? partsToText(cur?.parts), id, cur?.parts), ...stamp()
+      };
+      await fs.setDoc(fs.doc(db, COL_SERMONS, id), d);
+    },
+    remove: id => fs.deleteDoc(fs.doc(db, COL_SERMONS, id)),
+    async reorder(ids) { const b = fs.writeBatch(db); ids.forEach((id, i) => b.update(fs.doc(db, COL_SERMONS, id), { order: i + 1, ...stamp() })); await b.commit(); }
+  });
+
+  const seriesCategory = {
+    id: 'series', icon: '🗂️', title: '系列設定', desc: '新增系列、首頁卡片順序、配色', type: 'list', itemName: '系列', toggleKey: 'published',
+    schema: [
+      { key: 'slug', label: '代號（網址用，小寫英文／數字／-；建立後不能改）', required: true, placeholder: 'romans' },
+      { key: 'name', label: '首頁卡片名稱', required: true, placeholder: 'ROMANS' },
+      { key: 'tagline', label: '首頁卡片說明' },
+      { key: 'title', label: '系列頁大標題', placeholder: 'ROMANS' },
+      { key: 'subtitle', label: '系列頁副標題' },
+      { key: 'pageTitle', label: '瀏覽器分頁標題', placeholder: '羅馬書系列' },
+      { key: 'bgImage', label: '背景圖（repo 裡的檔名，或 https 圖片網址）', placeholder: 'Romans_bg.jpg' },
+      { key: 'accent', label: '強調色（#RRGGBB）', def: '#d4af37' },
+      { key: 'dark', label: '深色（#RRGGBB）', def: '#1a1a1a' },
+      { key: 'published', label: '公開（關閉＝草稿）', type: 'switch' }
+    ],
+    rowTitle: s => s.name || s.title, rowSub: s => s.tagline || s.subtitle || '',
+    async load() { const s = await fs.getDocs(fs.collection(db, COL_SERIES)); return s.docs.map(d => ({ ...d.data(), id: d.id, slug: d.id })).sort(byOrder); },
+    async save(item) {
+      const isNew = !item.id, id = isNew ? String(item.slug || '').trim() : item.id;
+      if (!/^[a-z0-9-]{2,40}$/.test(id)) fail('代號只能用小寫英文、數字和 -（2～40 字）');
+      if (isNew && (await fs.getDoc(fs.doc(db, COL_SERIES, id))).exists()) fail('這個代號已經有了');
+      const d = { ...stamp() };
+      for (const k of ['name', 'title', 'subtitle', 'tagline', 'pageTitle', 'bgImage', 'accent', 'dark']) if (k in item) d[k] = String(item[k] ?? '');
+      for (const k of ['accent', 'dark']) if (d[k] && !/^#[0-9a-f]{6}$/i.test(d[k])) fail('顏色請用 #RRGGBB 格式');
+      if ('published' in item) d.published = item.published !== false;
+      if (isNew) { d.order = series.length + 1; d.published ??= false; d.title ||= d.name; }
+      await fs.setDoc(fs.doc(db, COL_SERIES, id), d, { merge: true });
+      if (isNew) { ui.toast('已新增系列，重新整理後左側會出現它的講道分類'); setTimeout(() => location.reload(), 1200); }
+    },
+    async remove(id) {
+      const n = (await fs.getDocs(fs.query(fs.collection(db, COL_SERMONS), fs.where('seriesId', '==', id)))).size;
+      if (n) fail(`這個系列還有 ${n} 篇講道，請先刪除或改成草稿`);
+      await fs.deleteDoc(fs.doc(db, COL_SERIES, id));
+    },
+    async reorder(ids) { const b = fs.writeBatch(db); ids.forEach((id, i) => b.update(fs.doc(db, COL_SERIES, id), { order: i + 1, ...stamp() })); await b.commit(); }
+  };
+
+  const importCategory = {
+    id: 'import', icon: '📥', title: '匯入舊資料', desc: '第一次上線時用一次', type: 'custom',
+    render(el, ui) {
+      el.innerHTML = '<div class="lfa-card"><p class="lfa-hint">把網站內建的 5 個系列和全部講道（data/bible-study.json）寫進資料庫。只新增資料庫裡還沒有的，不會覆蓋已經改過的內容。</p><p><button type="button" class="lfa-btn lfa-btn-primary" data-act="seed">匯入</button></p></div>';
+      el.querySelector('[data-act="seed"]').onclick = () => ui.confirm({ title: '匯入舊資料', message: '把內建的系列和講道寫進資料庫？已經在資料庫裡的不會被覆蓋。', ok: '匯入', danger: false, onOk: async () => {
+        try {
+          const seed = await loadSeed(), b = fs.writeBatch(db); let n = 0;
+          for (const { id, ...d } of seed.series) if (!series.some(x => x.id === id)) { b.set(fs.doc(db, COL_SERIES, id), { ...d, ...stamp() }); n++; }
+          for (const { id, ...d } of seed.sermons) if (!sermons.some(x => x.id === id)) { b.set(fs.doc(db, COL_SERMONS, id), { ...d, ...stamp() }); n++; }
+          await b.commit(); ui.toast('已匯入 ' + n + ' 筆'); setTimeout(() => location.reload(), 1200);
+        } catch (e) { ui.toast('匯入失敗：' + (e.code || e.message), true); }
+      } });
+    }
+  };
+
+  const ui = LFAdmin.mount(root, {
+    brand: 'LF', title: 'Bible Study 後台', backHref: './', themeKey: 'biblestudy_admin_theme', sideTitle: '講道系列',
+    categories: [...series.map(sermonCategory), seriesCategory, importCategory]
+  });
+
+  if (access) ui.setAccess(true);
+  else {
+    ui.setAccess(false, denied || '請用 LinFamily 管理員的 Google 帳號登入。');
+    // 共用 Engine 的鎖定畫面沒有登入鈕：加一顆 Engine 的按鈕樣式
+    const gate = root.querySelector('[data-r="gate"]'), btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'lfa-btn lfa-btn-primary'; btn.style.marginTop = '16px';
+    btn.textContent = user ? '換一個帳號登入' : 'Google 登入';
+    btn.onclick = async () => {
+      const p = new au.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+      try { await au.signInWithPopup(auth, p); location.reload(); }
+      catch (e) { ui.setAccess(false, e.code === 'auth/unauthorized-domain' ? '這個網域還沒加進 Firebase 已授權網域：請到 Firebase 主控台 → Authentication → 設定 → 已授權網域 新增 ' + location.hostname : '登入失敗：' + (e.code || e.message)); gate.append(btn); }
+    };
+    gate.append(btn);
+  }
+</script>
+</body>
+</html>

@@ -183,75 +183,56 @@
         }
 
         /* 背景圖片連結 */
-        .bg-jonah { background-image: url('Jonah_bg.jpg'); }
-        .bg-esther { background-image: url('Esther_bg.jpg'); }
-        .bg-luke { background-image: url('Luke15-Prodigal_bg.jpg'); }
-        .bg-galatians { background-image: url('Galatians_bg.jpg'); }
-        .bg-john { background-image: url('John-Believe_bg.jpg'); }
 
         @media (max-width: 600px) {
             .header { padding: 50px 20px; }
             .container { margin-top: -30px; gap: 25px; }
         }
+        .admin-entry {
+            position: absolute; top: 14px; right: 16px; z-index: 2;
+            width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem; text-decoration: none; color: var(--lv-gold);
+            background: rgba(0,0,0,0.18); opacity: 0.55; transition: opacity .2s, background .2s;
+        }
+        .admin-entry:hover, .admin-entry:focus-visible { opacity: 1; background: rgba(0,0,0,0.32); }
     </style>
 </head>
 <body>
 
     <header class="header">
+        <a href="admin-bible-study.html" class="admin-entry" title="後台管理" aria-label="後台管理">⚙️</a>
         <h1>BIBLE STUDY PORTAL</h1>
         <p>信息彙整</p>
     </header>
 
-    <div class="container">
-        <a href="esther.html" class="study-card">
-            <div class="card-image bg-esther"></div>
-            <div class="card-content">
-                <h2>ESTHER</h2>
-                <p>聽天不由命 X 我為此而生</p>
-                <div class="btn">Explore Series</div>
-            </div>
-        </a>
-
-        <a href="jonah.html" class="study-card">
-            <div class="card-image bg-jonah"></div>
-            <div class="card-content">
-                <h2>JONAH</h2>
-                <p>愛與給人機會的神</p>
-                <div class="btn">Explore Series</div>
-            </div>
-        </a>
-
-        <a href="luke.html" class="study-card">
-            <div class="card-image bg-luke"></div>
-            <div class="card-content">
-                <h2>LUKE</h2>
-                <p>HEADING HOME 等你回家</p>
-                <div class="btn">Explore Series</div>
-            </div>
-        </a>
-
-        <a href="john-believe.html" class="study-card">
-            <div class="card-image bg-john"></div>
-            <div class="card-content">
-                <h2>JOHN</h2>
-                <p>⑦Believe｜Signs X I AM</p>
-                <div class="btn">Explore Series</div>
-            </div>
-        </a>
-
-        <a href="galatians.html" class="study-card">
-            <div class="card-image bg-galatians"></div>
-            <div class="card-content">
-                <h2>GALATIANS</h2>
-                <p>GOSPEL original✝ 正港的福音</p>
-                <div class="btn">Explore Series</div>
-            </div>
-        </a>
-    </div>
-
+    <div class="container" id="series-list" aria-busy="true"></div>
+    <noscript><p style="text-align:center">請開啟 JavaScript 以瀏覽講道系列。</p></noscript>
     <footer>
         &copy; BIBLE STUDY PORTAL | SINCE 2022
     </footer>
 
+<script type="module">
+    import { loadAll, esc, safeImage } from './js/bs-data.js';
+    const box = document.getElementById('series-list');
+    try {
+        const { series } = await loadAll();
+        box.innerHTML = series.map(s => {
+            const img = safeImage(s.bgImage);
+            return `<a href="series.html?id=${encodeURIComponent(s.id)}" class="study-card">
+                <div class="card-image"${img ? ` style="background-image:url('${esc(img)}')"` : ''}></div>
+                <div class="card-content">
+                    <h2>${esc(s.name || s.title)}</h2>
+                    <p>${esc(s.tagline || s.subtitle || '')}</p>
+                    <div class="btn">Explore Series</div>
+                </div>
+            </a>`;
+        }).join('');
+    } catch (e) {
+        box.innerHTML = '<p style="text-align:center;grid-column:1/-1">資料載入失敗，請重新整理。</p>';
+        console.error(e);
+    }
+    box.removeAttribute('aria-busy');
+</script>
 </body>
 </html>

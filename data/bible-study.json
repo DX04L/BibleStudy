@@ -1,0 +1,810 @@
+{
+  "version": 1,
+  "series": [
+    {
+      "id": "esther",
+      "name": "ESTHER",
+      "title": "ESTHER",
+      "subtitle": "聽天不由命 X 我為此而生",
+      "tagline": "聽天不由命 X 我為此而生",
+      "pageTitle": "以斯帖記系列",
+      "bgImage": "Esther_bg.jpg",
+      "accent": "#d4af37",
+      "dark": "#1a237e",
+      "order": 1,
+      "published": true
+    },
+    {
+      "id": "jonah",
+      "name": "JONAH",
+      "title": "JONAH",
+      "subtitle": "約拿書：愛與給人機會的神",
+      "tagline": "愛與給人機會的神",
+      "pageTitle": "約拿書系列",
+      "bgImage": "Jonah_bg.jpg",
+      "accent": "#d4af37",
+      "dark": "#1a3a4a",
+      "order": 2,
+      "published": true
+    },
+    {
+      "id": "luke",
+      "name": "LUKE",
+      "title": "LUKE",
+      "subtitle": "路加福音：等你回家 HEADING HOME",
+      "tagline": "HEADING HOME 等你回家",
+      "pageTitle": "路加福音系列",
+      "bgImage": "Luke15-Prodigal_bg.jpg",
+      "accent": "#e2b96c",
+      "dark": "#221219",
+      "order": 3,
+      "published": true
+    },
+    {
+      "id": "john-believe",
+      "name": "JOHN",
+      "title": "BELIEVE",
+      "subtitle": "約翰福音：Signs 神蹟 X I AM 真神",
+      "tagline": "⑦Believe｜Signs X I AM",
+      "pageTitle": "約翰福音系列",
+      "bgImage": "John-Believe_bg.jpg",
+      "accent": "#d4af37",
+      "dark": "#1a1a1a",
+      "order": 4,
+      "published": true
+    },
+    {
+      "id": "galatians",
+      "name": "GALATIANS",
+      "title": "GOSPEL original✝",
+      "subtitle": "正港的福音：加拉太書系列",
+      "tagline": "GOSPEL original✝ 正港的福音",
+      "pageTitle": "加拉太書系列",
+      "bgImage": "Galatians_bg.jpg",
+      "accent": "#ff1a75",
+      "dark": "#1a1a1a",
+      "order": 5,
+      "published": true
+    }
+  ],
+  "sermons": [
+    {
+      "id": "esther1",
+      "seriesId": "esther",
+      "order": 1,
+      "chapter": "SERIES 01",
+      "title": "以斯帖記 1｜聽天不由命",
+      "verse": "📖以斯帖記介紹",
+      "desc": "聽天不由命：神你在哪裡？",
+      "date": "2025-02-27",
+      "published": true,
+      "parts": [
+        {
+          "id": "esther1-a",
+          "label": "PART A",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-250227",
+            "file": "CLCSeniors250227.mp3"
+          }
+        },
+        {
+          "id": "esther1-b",
+          "label": "PART B",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-250327",
+            "file": "CLCSeniors250327.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "esther2",
+      "seriesId": "esther",
+      "order": 2,
+      "chapter": "SERIES 02",
+      "title": "以斯帖記 2｜兩個荒宴",
+      "verse": "📖斯1~2章",
+      "desc": "兩個荒宴：荒唐世代跟隨神",
+      "date": "2025-04-24",
+      "published": true,
+      "parts": [
+        {
+          "id": "esther2-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-250424",
+            "file": "CLCSeniors250424.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "esther3",
+      "seriesId": "esther",
+      "order": 3,
+      "chapter": "SERIES 03",
+      "title": "以斯帖記 3｜黑色陰謀",
+      "verse": "📖斯3~4章",
+      "desc": "黑色陰謀：生命的關鍵抉擇",
+      "date": "2025-06-26",
+      "published": true,
+      "parts": [
+        {
+          "id": "esther3-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-250626",
+            "file": "CLCSeniors250626.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "esther4",
+      "seriesId": "esther",
+      "order": 4,
+      "chapter": "SERIES 04",
+      "title": "以斯帖記 4｜雙宴密謀",
+      "verse": "📖斯5~7章",
+      "desc": "雙宴密謀：神就在這裡！",
+      "date": "2025-07-31",
+      "published": true,
+      "parts": [
+        {
+          "id": "esther4-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-250731",
+            "file": "CLCSeniors250731.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "esther5",
+      "seriesId": "esther",
+      "order": 5,
+      "chapter": "SERIES 05",
+      "title": "以斯帖記 5｜扭轉乾坤",
+      "verse": "📖斯8章",
+      "desc": "扭轉乾坤：人生的逆轉時刻",
+      "date": "2025-09-18",
+      "published": true,
+      "parts": [
+        {
+          "id": "esther5-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-250918",
+            "file": "CLCSeniors250918.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "esther6",
+      "seriesId": "esther",
+      "order": 6,
+      "chapter": "SERIES 06",
+      "title": "以斯帖記 6｜兩個華宴",
+      "verse": "📖斯9~10章",
+      "desc": "兩個華宴：穿越世代的命定",
+      "date": "2025-10-16",
+      "published": true,
+      "parts": [
+        {
+          "id": "esther6-a",
+          "label": "PART A",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-251016-1",
+            "file": "CLCSeniors251016-1.mp3"
+          }
+        },
+        {
+          "id": "esther6-b",
+          "label": "PART B",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-251030-2",
+            "file": "CLCSeniors251030-2.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "esther7",
+      "seriesId": "esther",
+      "order": 7,
+      "chapter": "SERIES 07",
+      "title": "以斯帖記 7｜我為此而生",
+      "verse": "📖以斯帖記總結",
+      "desc": "我為此而生：Jesus",
+      "date": "2025-11-13",
+      "published": true,
+      "parts": [
+        {
+          "id": "esther7-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-251113",
+            "file": "CLCSeniors251113.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "jonah1",
+      "seriesId": "jonah",
+      "order": 1,
+      "chapter": "SERIES 01",
+      "title": "約拿書 1｜三十六計，走為下策",
+      "verse": "📖拿1:1-17",
+      "desc": "違背神旨意的結果就是遇見風暴，也帶給身邊的人風暴。",
+      "date": "2022-10-12",
+      "published": true,
+      "parts": [
+        {
+          "id": "jonah1-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-221012",
+            "file": "CLCSeniors221012 .mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "jonah2",
+      "seriesId": "jonah",
+      "order": 2,
+      "chapter": "SERIES 02",
+      "title": "約拿書 2｜跑的了先知，躲不了神",
+      "verse": "📖拿2:1-10",
+      "desc": "神有絕對主權，救恩出於耶和華！",
+      "date": "2022-11-09",
+      "published": true,
+      "parts": [
+        {
+          "id": "jonah2-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-221109",
+            "file": "CLCSeniors221109.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "jonah3",
+      "seriesId": "jonah",
+      "order": 3,
+      "chapter": "SERIES 03",
+      "title": "約拿書 3｜呼召不改，本性要移",
+      "verse": "📖拿3:1-10",
+      "desc": "行動帶來恢復，悔改就帶來恩典。",
+      "date": "2023-06-28",
+      "published": true,
+      "parts": [
+        {
+          "id": "jonah3-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-230628",
+            "file": "CLCSeniors230628.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "jonah4",
+      "seriesId": "jonah",
+      "order": 4,
+      "chapter": "SERIES 04",
+      "title": "約拿書 4｜坐山觀審判，唯有神慈愛",
+      "verse": "📖拿4:1-11",
+      "desc": "上帝「愛」一切他所造的並給人悔改的「機會」，要藉著福音傳給萬民。",
+      "date": "2023-07-26",
+      "published": true,
+      "parts": [
+        {
+          "id": "jonah4-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-230726",
+            "file": "CLCSeniors230726 .mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "heading-home",
+      "seriesId": "luke",
+      "order": 1,
+      "chapter": "LUKE 15",
+      "title": "Heading Home 等你回家",
+      "verse": "📖路15:11-32",
+      "desc": "家之所以為家，是因為有人在等你回家。起來！讓神的愛奔向你！",
+      "date": "2026-07-23",
+      "published": true,
+      "parts": [
+        {
+          "id": "heading-home-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-260723",
+            "file": "CLCSeniors 260723.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "intro",
+      "seriesId": "john-believe",
+      "order": 1,
+      "chapter": "INTRODUCTION",
+      "title": "神蹟與真神 1｜介紹：使你能相信",
+      "verse": "📖約20:31",
+      "desc": "7 Signs 神蹟＆ 7 I AM 真神宣告，讓我們認識耶穌，使我們能夠 Believe！",
+      "date": "2025-11-27",
+      "published": true,
+      "parts": [
+        {
+          "id": "intro-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-251127",
+            "file": "CLCSeniors251127.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sign1",
+      "seriesId": "john-believe",
+      "order": 2,
+      "chapter": "SIGN 01",
+      "title": "神蹟與真神 2｜神蹟一：好酒人生",
+      "verse": "📖約2:1-11",
+      "desc": "人能相信，不只因為看見神蹟，而是因為經歷神的榮耀！",
+      "date": "2026-01-15",
+      "published": true,
+      "parts": [
+        {
+          "id": "sign1-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-260115",
+            "file": "CLCSeniors260115.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sign2",
+      "seriesId": "john-believe",
+      "order": 3,
+      "chapter": "SIGN 02",
+      "title": "神蹟與真神 3｜神蹟二：超越時空的信心",
+      "verse": "📖約4:43-54",
+      "desc": "我們相信，是因為在信心的行動中認識了耶穌！",
+      "date": "2026-03-26",
+      "published": true,
+      "parts": [
+        {
+          "id": "sign2-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-260326",
+            "file": "CLCSeniors260326.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sign3",
+      "seriesId": "john-believe",
+      "order": 4,
+      "chapter": "SIGN 03",
+      "title": "神蹟與真神 4｜神蹟三：走出絕望的循環",
+      "verse": "📖約5:1-18",
+      "desc": "信靠耶穌，不要相信傳說！走出絕望的循環，在如今還為你做事的基督裡安息。",
+      "date": "2026-04-23",
+      "published": true,
+      "parts": [
+        {
+          "id": "sign3-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-260423",
+            "file": "CLCSeniors260423.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sign4",
+      "seriesId": "john-believe",
+      "order": 5,
+      "chapter": "SIGN 04",
+      "title": "神蹟與真神 5｜神蹟四：不只是五餅二魚",
+      "verse": "📖約6:1-15",
+      "desc": "Believe，因為耶穌要使你的生命豐富有餘，更要救你脫離罪的轄制！",
+      "date": "2026-05-14",
+      "published": true,
+      "parts": [
+        {
+          "id": "sign4-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-260514",
+            "file": "CLCSeniors260514.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "iam1",
+      "seriesId": "john-believe",
+      "order": 6,
+      "chapter": "I AM 01",
+      "title": "神蹟與真神 6｜真神宣告一：我就是生命的糧",
+      "verse": "📖約6:25-59",
+      "desc": "耶穌就是生命的糧，唯有祂常在我們裡面才有真滿足。",
+      "date": "2026-05-28",
+      "published": true,
+      "parts": [
+        {
+          "id": "iam1-a",
+          "label": "PART A",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-260528",
+            "file": "CLCSeniors260528.mp3"
+          }
+        },
+        {
+          "id": "iam1-b",
+          "label": "PART B",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-260611",
+            "file": "CLCSeniors260611.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sign5",
+      "seriesId": "john-believe",
+      "order": 7,
+      "chapter": "SIGN 05",
+      "title": "神蹟與真神 7｜神蹟五：是我，不要怕！",
+      "verse": "📖約6:16-21",
+      "desc": "Believe The Great I AM \n相信真神耶穌，讓祂接管你的人生，勝過生、死、成敗的一切恐懼！",
+      "date": "2026-06-25",
+      "published": true,
+      "parts": [
+        {
+          "id": "sign5-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-260625_202606",
+            "file": "CLCSeniors260625.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "iam2",
+      "seriesId": "john-believe",
+      "order": 8,
+      "chapter": "I AM 02",
+      "title": "神蹟與真神 8｜真神宣告二：我是世界的光",
+      "verse": "📖約8:12-30",
+      "desc": "耶穌就是世界的光，跟從祂的就不在黑暗裡走，必要得著生命的光。",
+      "date": "2026-09-17",
+      "published": true,
+      "parts": [
+        {
+          "id": "iam2-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-260917_202609",
+            "file": "CLCSeniors260917.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sign6",
+      "seriesId": "john-believe",
+      "order": 9,
+      "chapter": "SIGN 06",
+      "title": "神蹟與真神 9｜神蹟六：從前瞎眼，今得見！",
+      "verse": "📖約9:1-41",
+      "desc": "信心是一趟旅程，相信就會看見神的作為。求主開我們的眼，使我們能相信！",
+      "date": "2026-10-08",
+      "published": true,
+      "parts": [
+        {
+          "id": "sign6-a",
+          "label": "PART A",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-261008",
+            "file": "CLCSeniors 261008.mp3"
+          }
+        },
+        {
+          "id": "sign6-b",
+          "label": "PART B",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-261029_202610",
+            "file": "CLCSeniors 261029.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sign7",
+      "seriesId": "john-believe",
+      "order": 10,
+      "chapter": "SIGN 07 & I AM 05",
+      "title": "神蹟與真神 12｜神蹟七&真神宣告五：我就是復活和生命",
+      "verse": "📖約11:1-44",
+      "desc": "BELIEVE｜信心，需要的是抓住主耶穌，願意與祂同死的一個決定！",
+      "date": "2026-11-26",
+      "published": true,
+      "parts": [
+        {
+          "id": "sign7-a",
+          "label": "PART A 愛與死亡 v1-16",
+          "audio": {
+            "provider": "archive",
+            "item": "clcseniors-261126",
+            "file": "CLCSeniors 261126.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gal-1-1",
+      "seriesId": "galatians",
+      "order": 1,
+      "chapter": "一. 信耶穌",
+      "title": "1-1 只有一個福音",
+      "verse": "📖加1:1-10",
+      "desc": "福音只有一個，任何改動都會使其失效。",
+      "date": "2023-09-27",
+      "published": true,
+      "parts": [
+        {
+          "id": "gal-1-1-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "drive",
+            "fileId": "1vKSlqiZJzxnSy8SuIktFmseAeNGHd-qt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gal-1-2",
+      "seriesId": "galatians",
+      "order": 2,
+      "chapter": "一. 信耶穌",
+      "title": "1-2 基督啟示的福音",
+      "verse": "📖加1:11-2:14",
+      "desc": "福音並非出於人，而是直接由基督的啟示而來。",
+      "date": "2023-10-18",
+      "published": true,
+      "parts": [
+        {
+          "id": "gal-1-2-a",
+          "label": "PART A",
+          "audio": {
+            "provider": "drive",
+            "fileId": "1BZIs7T9jMl0xgC0AM2lm_iEt_As-7K6H"
+          }
+        },
+        {
+          "id": "gal-1-2-b",
+          "label": "PART B",
+          "audio": {
+            "provider": "drive",
+            "fileId": "1uh-e57Onm1hkB3zwl8OhBZdunm-9Ft5N"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gal-2-1",
+      "seriesId": "galatians",
+      "order": 3,
+      "chapter": "二. 新生命",
+      "title": "2-1 因信稱義的新生命",
+      "verse": "📖加2:15-21",
+      "desc": "不是靠律法，而是靠信基督獲得新的生命地位。",
+      "date": "2024-01-24",
+      "published": true,
+      "parts": [
+        {
+          "id": "gal-2-1-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "drive",
+            "fileId": "10N34abf0xz_wfNnvCd06IRNhKb3bOPWL"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gal-2-2",
+      "seriesId": "galatians",
+      "order": 4,
+      "chapter": "二. 新生命",
+      "title": "2-2 倚靠聖靈的新生命",
+      "verse": "📖加3:1-18",
+      "desc": "新生命是靠聖靈入門，也應靠聖靈成全。",
+      "date": "2024-03-20",
+      "published": true,
+      "parts": [
+        {
+          "id": "gal-2-2-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "drive",
+            "fileId": "1hv8MorWiK7BkN50cxsDLHkK-NSObaTve"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gal-2-3",
+      "seriesId": "galatians",
+      "order": 5,
+      "chapter": "二. 新生命",
+      "title": "2-3 做神兒女的新生命",
+      "verse": "📖加3:19-4:11",
+      "desc": "我們在基督裡不再是奴僕，而是擁有基業的兒女。",
+      "date": "2024-04-25",
+      "published": true,
+      "parts": [
+        {
+          "id": "gal-2-3-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "drive",
+            "fileId": "1nf9bAUELL16qInhpHCWPUM82xUHRyvnC"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gal-2-4",
+      "seriesId": "galatians",
+      "order": 6,
+      "chapter": "二. 新生命",
+      "title": "2-4 基督成形的新生命",
+      "verse": "📖加4:12-4:31",
+      "desc": "直到基督成形在你們心裡，這是新生命的目標。",
+      "date": "2024-05-23",
+      "published": true,
+      "parts": [
+        {
+          "id": "gal-2-4-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "drive",
+            "fileId": "16a9bkLT9oruJ5eU3M8PvIlE5Fqc-fQsw"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gal-3-1",
+      "seriesId": "galatians",
+      "order": 7,
+      "chapter": "三. 真自由",
+      "title": "3-1 活出主愛的真自由",
+      "verse": "📖加5:1-15",
+      "desc": "自由不是放縱情慾，而是為了彼此服事。",
+      "date": "2024-09-26",
+      "published": true,
+      "parts": [
+        {
+          "id": "gal-3-1-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "drive",
+            "fileId": "1kj3QyMHt5Q1blGd5JeW-jMIRhtnNl91y"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gal-3-2",
+      "seriesId": "galatians",
+      "order": 8,
+      "chapter": "三. 真自由",
+      "title": "3-2 聖靈引導的真自由",
+      "verse": "📖加5:16-26",
+      "desc": "順著聖靈而行，結出生命的美好果子。",
+      "date": "2024-10-24",
+      "published": true,
+      "parts": [
+        {
+          "id": "gal-3-2-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "drive",
+            "fileId": "1gHPymPoU67YRjqX9WRO1BKARZO1VEi_B"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gal-3-3",
+      "seriesId": "galatians",
+      "order": 9,
+      "chapter": "三. 真自由",
+      "title": "3-3 彼此擔當的真自由",
+      "verse": "📖加6:1-10",
+      "desc": "重擔要彼此擔當，這就是完全了基督的律法。",
+      "date": "2024-11-28",
+      "published": true,
+      "parts": [
+        {
+          "id": "gal-3-3-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "drive",
+            "fileId": "1UPS3Jg8P-4XjnXf8qysLTMO8klTiwwDF"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gal-4",
+      "seriesId": "galatians",
+      "order": 10,
+      "chapter": "四. 十字架",
+      "title": "4 只有十字架",
+      "verse": "📖加6:11-18",
+      "desc": "斷不以別的誇口，只誇我們主耶穌基督的十字架。",
+      "date": "2025-01-23",
+      "published": true,
+      "parts": [
+        {
+          "id": "gal-4-a",
+          "label": "LISTEN NOW",
+          "audio": {
+            "provider": "drive",
+            "fileId": "1p6RxIT9kKN35RVw7U6Wypbx_feBu_oJA"
+          }
+        }
+      ]
+    }
+  ]
+}
