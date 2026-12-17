@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <script src="https://linfamily.pages.dev/js/scrollbars.js?v=20261118-1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bible Study</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#171719">
+  <meta name="apple-mobile-web-app-title" content="Bible Study">
+  <style>
+    :root { --accent:#d4af37; --dark:#1a1a1a; --glass:rgba(255,255,255,.95); --text-main:#333; }
+    html { scroll-behavior:smooth; height:100%; }
+    body {
+      font-family:'Arial','Helvetica','PingFang TC','Microsoft JhengHei',sans-serif; margin:0; color:var(--text-main);
+      background-color:var(--dark); background-repeat:no-repeat; background-position:center; background-attachment:fixed; background-size:cover;
+      line-height:1.6; min-height:100%;
+    }
+    .overlay { background:rgba(0,0,0,.4); min-height:100vh; padding:60px 20px; box-sizing:border-box; display:flex; flex-direction:column; }
+    .header { text-align:center; margin-bottom:50px; color:#fff; }
+    .header h1 { font-size:clamp(2.4rem,6vw,3.8rem); margin:0; line-height:1.1; letter-spacing:8px; font-weight:800; text-transform:uppercase; text-shadow:0 4px 10px rgba(0,0,0,.3); overflow-wrap:anywhere; }
+    .header p { font-size:clamp(1rem,2.5vw,1.4rem); margin-top:15px; font-weight:600; letter-spacing:2px; text-shadow:0 2px 5px rgba(0,0,0,.3); }
+    .container { max-width:800px; margin:0 auto; width:100%; }
+    .sermon-card { background:var(--glass); backdrop-filter:blur(8px); border-radius:4px; padding:35px; margin-bottom:25px; box-shadow:0 15px 35px rgba(0,0,0,.15); border-left:8px solid var(--accent); transition:opacity .4s ease, transform .4s ease, box-shadow .3s; opacity:0; transform:translateY(20px); scroll-margin-top:30vh; }
+    .sermon-card.visible { opacity:1; transform:none; }
+    .sermon-card.is-target { box-shadow:0 0 25px color-mix(in srgb, var(--accent) 80%, transparent); background:#fff; }
+    .chapter-num { color:var(--accent); font-weight:700; font-size:.85rem; text-transform:uppercase; display:block; margin-bottom:8px; letter-spacing:2px; filter:brightness(.85); }
+    .sermon-title { font-size:1.6rem; margin:0 0 4px; color:var(--dark); font-weight:700; }
+    .bible-verse { font-size:1.2rem; color:#555; font-weight:600; margin:0 0 12px; display:block; }
+    .description { color:#666; font-size:1.1rem; margin:0 0 25px; border-bottom:1px solid #eee; padding-bottom:15px; white-space:pre-line; }
+    .audio-track-item { margin-bottom:14px; }
+    .audio-track-item:last-child { margin-bottom:0; }
+    .part-label { font-size:.85rem; font-weight:700; color:var(--dark); display:block; margin-bottom:5px; letter-spacing:1px; }
+    .audio-wrapper { position:relative; }
+    audio { width:100%; display:block; }
+    .audio-loader { position:absolute; inset:0; background:rgba(26,26,26,.5); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .2s; border-radius:4px; }
+    .audio-wrapper.is-loading .audio-loader { opacity:1; }
+    .spinner { width:26px; height:26px; border:3px solid rgba(255,255,255,.25); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .resume-note { font-size:.8rem; color:#888; margin-top:4px; }
+    .play-button, .pending-box { display:flex; align-items:center; justify-content:center; padding:14px 24px; border-radius:2px; font-weight:600; font-size:.9rem; letter-spacing:1px; width:100%; box-sizing:border-box; }
+    .play-button { background:var(--dark); color:var(--accent); text-decoration:none; border:1px solid var(--accent); text-transform:uppercase; cursor:pointer; font-family:inherit; transition:.3s; }
+    .play-button:hover { background:var(--accent); color:#fff; }
+    .pending-box { background:rgba(0,0,0,.03); color:#888; border:1px dashed #bbb; }
+    .autoplay-hint-btn { margin-bottom:10px; animation:pulse 1.5s infinite; }
+    @keyframes pulse { 50% { transform:scale(1.02); } }
+    .home-btn { position:fixed; bottom:30px; right:30px; padding:12px 22px; background:var(--dark); color:var(--accent); border:1px solid var(--accent); border-radius:4px; text-decoration:none; box-shadow:0 10px 25px rgba(0,0,0,.3); z-index:1000; font-size:.85rem; font-weight:700; letter-spacing:2px; }
+    .home-btn:hover { background:var(--accent); color:#fff; }
+    footer { text-align:center; color:#fff; padding:60px 20px; margin-top:auto; font-size:.85rem; letter-spacing:2px; }
+    .status { color:#fff; text-align:center; padding:40px 0; }
+    @media (max-width:600px) { .home-btn { bottom:20px; right:20px; padding:10px 18px; font-size:.75rem; } .sermon-card { padding:24px; } }
+    @media (prefers-reduced-motion:reduce) { .sermon-card { transition:none; } .autoplay-hint-btn { animation:none; } html { scroll-behavior:auto; } }
+  </style>
+</head>
+<body>
+<a href="index.html" class="home-btn" title="回到首頁">HOME</a>
+<div class="overlay">
+  <header class="header"><h1 id="series-title">&nbsp;</h1><p id="series-subtitle"></p></header>
+  <main class="container" id="sermon-container"><p class="status">載入中…</p></main>
+  <footer><p id="series-footer">&copy; BIBLE STUDY PORTAL</p></footer>
+</div>
+<script type="module">
+  import { loadAll, audioUrl, playable, esc, safeColor, safeImage } from './js/bs-data.js';
+  const params = new URLSearchParams(location.search);
+  const seriesId = params.get('id') || '';
+  const container = document.getElementById('sermon-container');
+  const POS_KEY = 'biblestudy_pos_v1'; // localStorage：每個音檔的播放進度（站名前綴）
+  const readPos = () => { try { return JSON.parse(localStorage.getItem(POS_KEY)) || {}; } catch (_) { return {}; } };
+  const savePos = (id, t, dur) => { try { const p = readPos(); if (!t || (dur && dur - t < 20)) delete p[id]; else p[id] = Math.floor(t); localStorage.setItem(POS_KEY, JSON.stringify(p)); } catch (_) {} };
+  const fmt = s => { s = Math.floor(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  let data;
+  try { data = await loadAll(); }
+  catch (e) { container.innerHTML = '<p class="status">資料載入失敗，請重新整理。</p>'; throw e; }
+  const series = data.series.find(s => s.id === seriesId);
+  if (!series) { container.innerHTML = '<p class="status">找不到這個系列。<a href="index.html" style="color:#fff">回首頁</a></p>'; }
+  else render(series, data.sermons.filter(s => s.seriesId === series.id));
+
+  function render(series, sermons) {
+    document.title = (series.pageTitle || series.name || series.title) + ' | Bible Study';
+    const root = document.documentElement.style;
+    root.setProperty('--accent', safeColor(series.accent, '#d4af37'));
+    root.setProperty('--dark', safeColor(series.dark, '#1a1a1a'));
+    const img = safeImage(series.bgImage);
+    if (img) document.body.style.backgroundImage = `url('${img.replace(/'/g, '%27')}')`;
+    document.getElementById('series-title').textContent = series.title || series.name;
+    document.getElementById('series-subtitle').textContent = series.subtitle || '';
+    document.getElementById('series-footer').textContent = '© BIBLE STUDY PORTAL | ' + (series.name || series.title) + ' SERIES';
+    const pos = readPos();
+    container.innerHTML = sermons.length ? sermons.map(s => {
+      const parts = s.parts || [];
+      const tracks = parts.map(p => {
+        const multi = parts.length > 1 || (p.label && p.label !== 'LISTEN NOW');
+        const label = multi ? `<span class="part-label">${esc(p.label)}</span>` : '';
+        if (!p.audio) return `<div class="audio-track-item">${label}<div class="pending-box">(待續)</div></div>`;
+        const url = audioUrl(p.audio);
+        if (!playable(p.audio)) return `<div class="audio-track-item">${label}<a href="${esc(url)}" class="play-button" target="_blank" rel="noopener">Listen Now ↗</a></div>`;
+        const resume = pos[p.id] ? `<div class="resume-note">上次聽到 ${fmt(pos[p.id])}，按播放會從這裡繼續</div>` : '';
+        return `<div class="audio-track-item">${label}<div class="audio-wrapper"><audio id="audio-${esc(p.id)}" data-part="${esc(p.id)}" data-title="${esc(s.title)}" data-label="${esc(multi ? p.label : '')}" src="${esc(url)}" controls preload="none"></audio><div class="audio-loader"><div class="spinner"></div></div></div>${resume}</div>`;
+      }).join('');
+      return `<article class="sermon-card" id="${esc(s.id)}">
+        <span class="chapter-num">${esc(s.chapter)}</span>
+        <h2 class="sermon-title">${esc(s.title)}</h2>
+        <span class="bible-verse">${esc(s.verse)}</span>
+        <p class="description">${esc(s.desc)}</p>
+        <div class="audio-player-container">${tracks}</div>
+      </article>`;
+    }).join('') : '<p class="status">這個系列還沒有講道。</p>';
+    requestAnimationFrame(() => document.querySelectorAll('.sermon-card').forEach((c, i) => { c.style.transitionDelay = Math.min(i, 8) * 0.08 + 's'; c.classList.add('visible'); }));
+    setupAudio(series);
+    handleHash();
+    window.addEventListener('hashchange', handleHash);
+  }
+
+  function setupAudio(series) {
+    const audios = [...document.querySelectorAll('audio')];
+    const pos = readPos();
+    audios.forEach(audio => {
+      const wrap = audio.closest('.audio-wrapper');
+      const show = () => wrap.classList.add('is-loading'), hide = () => wrap.classList.remove('is-loading');
+      let restored = false, last = 0;
+      audio.addEventListener('play', () => {
+        audios.forEach(o => { if (o !== audio) o.pause(); });
+        if (!restored && pos[audio.dataset.part]) { restored = true; try { audio.currentTime = pos[audio.dataset.part]; } catch (_) {} }
+        restored = true;
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({ title: audio.dataset.title + (audio.dataset.label ? '｜' + audio.dataset.label : ''), artist: series.pageTitle || series.name || 'Bible Study', album: 'Bible Study' });
+          const seek = d => () => { audio.currentTime = Math.max(0, Math.min(audio.duration || Infinity, audio.currentTime + d)); };
+          navigator.mediaSession.setActionHandler('play', () => audio.play());
+          navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+          navigator.mediaSession.setActionHandler('seekbackward', seek(-15));
+          navigator.mediaSession.setActionHandler('seekforward', seek(30));
+        }
+      });
+      audio.addEventListener('timeupdate', () => { if (Math.abs(audio.currentTime - last) >= 5) { last = audio.currentTime; savePos(audio.dataset.part, audio.currentTime, audio.duration); } });
+      audio.addEventListener('pause', () => savePos(audio.dataset.part, audio.currentTime, audio.duration));
+      audio.addEventListener('ended', () => savePos(audio.dataset.part, 0));
+      ['seeking', 'waiting', 'loadstart'].forEach(e => audio.addEventListener(e, () => { if (!audio.paused || e === 'seeking') show(); }));
+      ['playing', 'canplay', 'pause', 'seeked', 'error'].forEach(e => audio.addEventListener(e, hide));
+    });
+  }
+
+  // 舊分享連結：#sermonId 捲到那一篇；#partId（例：#iam1-b）捲到那一篇並試著播放那一段
+  function handleHash() {
+    const target = decodeURIComponent(location.hash.slice(1));
+    if (!target) return;
+    let card = document.getElementById(target), audio = null;
+    if (card?.classList.contains('sermon-card')) audio = card.querySelector('audio');
+    else { audio = document.getElementById('audio-' + target); card = audio?.closest('.sermon-card'); }
+    if (!card) return;
+    document.querySelectorAll('.is-target').forEach(c => c.classList.remove('is-target'));
+    card.classList.add('is-target');
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!audio) return;
+    audio.play().catch(() => {
+      const zone = card.querySelector('.audio-player-container');
+      zone.querySelector('.autoplay-hint-btn')?.remove();
+      const btn = document.createElement('button');
+      btn.className = 'play-button autoplay-hint-btn';
+      btn.textContent = '▶ PLAY ' + (audio.dataset.label || '');
+      btn.onclick = () => { audio.play(); btn.remove(); };
+      zone.prepend(btn);
+    });
+  }
+</script>
+</body>
+</html>
