@@ -18,19 +18,48 @@
   const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999) || a.id.localeCompare(b.id);
   const fail = t => { throw Error(t); };
 
-  // ---- 音檔：後台用「每行一段：段落名稱 | 網址」編輯；資料庫只存來源＋id ----
-  function parseAudio(src) {
+  // ---- 音檔：後台用「每行一段：段落名稱 | 網址或 archive.org 項目代號」編輯；資料庫只存來源＋id ----
+  // archive.org 只給項目代號（或項目頁網址）時，用 Metadata API 自動找出 mp3 檔名。
+  const IA_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{2,99}$/;
+  async function iaFiles(item) {
+    let r;
+    try { r = await fetch('https://archive.org/metadata/' + encodeURIComponent(item) + '/files'); }
+    catch (_) { return null; } // 連不到或被瀏覽器擋（CORS）：交給呼叫端決定
+    if (!r.ok) return null;
+    const j = await r.json().catch(() => null);
+    if (Array.isArray(j?.result)) return j.result;
+    return j && typeof j === 'object' && !Object.keys(j).length ? [] : null; // 不存在的項目 archive.org 回 {}
+  }
+  async function archiveAudio(item, file, src) {
+    const files = await iaFiles(item);
+    if (!files) {
+      if (file) return { provider: 'archive', item, file }; // 查不到也接受完整檔案網址
+      fail('無法自動查詢 archive.org（' + item + '），請改貼 mp3 檔案的完整網址');
+    }
+    if (!files.length) fail('archive.org 找不到項目「' + item + '」，請確認代號（項目可能還在處理中）');
+    if (file) {
+      if (!files.some(f => f.name === file)) fail('項目「' + item + '」裡沒有檔案「' + file + '」');
+      return { provider: 'archive', item, file };
+    }
+    let mp3 = files.filter(f => /\.mp3$/i.test(f.name) && f.source === 'original');
+    if (!mp3.length) mp3 = files.filter(f => /\.mp3$/i.test(f.name));
+    if (!mp3.length) fail('項目「' + item + '」裡還沒有 mp3（剛上傳的話等幾分鐘再試）');
+    if (mp3.length > 1) fail('項目「' + item + '」有 ' + mp3.length + ' 個 mp3，請每段一行寫成「PART A | ' + item + '/檔名」：' + mp3.map(f => f.name).join('、'));
+    return { provider: 'archive', item, file: mp3[0].name };
+  }
+  async function parseAudio(src) {
     src = (src || '').trim();
     if (!src || src === '待續') return null;
+    if (!/^https?:\/\//i.test(src)) { // 只給代號，或「代號/檔名」
+      const slash = src.indexOf('/'), item = slash < 0 ? src : src.slice(0, slash), file = slash < 0 ? '' : src.slice(slash + 1);
+      if (!IA_ID.test(item)) fail('看不懂的音檔來源：' + src + '（請貼網址或 archive.org 項目代號）');
+      return archiveAudio(item, file, src);
+    }
     let u; try { u = new URL(src); } catch (_) { fail('不是有效的網址：' + src); }
     if (/(^|\.)archive\.org$/.test(u.hostname)) {
       const seg = u.pathname.split('/').filter(Boolean).map(decodeURIComponent);
       const i = seg.findIndex(x => x === 'download' || x === 'items' || x === 'details');
-      if (i >= 0 && seg[i + 1]) {
-        const file = seg.slice(i + 2).join('/');
-        if (!file) fail('請貼 archive.org 的 mp3 檔案網址，不是項目頁：' + src);
-        return { provider: 'archive', item: seg[i + 1], file };
-      }
+      if (i >= 0 && seg[i + 1]) return archiveAudio(seg[i + 1], seg.slice(i + 2).join('/'), src);
     }
     if (u.hostname === 'tinyurl.com') fail('請不要用短網址，貼原始網址');
     const drive = u.hostname === 'drive.google.com' && u.pathname.match(/\/file\/d\/([^/]+)/);
@@ -39,16 +68,18 @@
     return { provider: 'url', url: u.href };
   }
   const partsToText = parts => (parts || []).map(p => (p.label || 'LISTEN NOW') + ' | ' + (p.audio ? audioUrl(p.audio) : '待續')).join('\n');
-  function textToParts(text, sermonId, old = []) {
+  async function textToParts(text, sermonId, old = []) {
     const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
     if (!lines.length) fail('至少要一行音檔（還沒有音檔就寫「LISTEN NOW | 待續」）');
     if (lines.length > 20) fail('最多 20 段');
-    return lines.map((line, i) => {
+    const parts = [];
+    for (const [i, line] of lines.entries()) {
       const bar = line.indexOf('|');
       const label = bar >= 0 ? line.slice(0, bar).trim() : (lines.length > 1 ? 'PART ' + 'ABCDEFGHIJKLMNOPQRST'[i] : 'LISTEN NOW');
       const src = bar >= 0 ? line.slice(bar + 1) : line;
-      return { id: old[i]?.id || sermonId + '-' + 'abcdefghijklmnopqrst'[i], label: label || 'LISTEN NOW', audio: parseAudio(src) };
-    });
+      parts.push({ id: old[i]?.id || sermonId + '-' + 'abcdefghijklmnopqrst'[i], label: label || 'LISTEN NOW', audio: await parseAudio(src) });
+    }
+    return parts;
   }
 
   let app, fs, db, au;
@@ -76,7 +107,7 @@
     { key: 'verse', label: '經文', placeholder: '📖約11:1-44' },
     { key: 'date', label: '日期', type: 'date' },
     { key: 'desc', label: '說明', type: 'textarea' },
-    { key: 'audioText', label: '音檔（每行一段：段落名稱 | 網址；archive.org 任何網址格式都會自動轉成穩定格式；還沒有就寫「待續」）', type: 'textarea', required: true, placeholder: 'LISTEN NOW | https://archive.org/download/clcseniors-261126/CLCSeniors 261126.mp3' },
+    { key: 'audioText', label: '音檔（每行一段：段落名稱 | 來源。來源可以只填 archive.org 項目代號，例如 clcseniors-261126，會自動找出 mp3；也可以貼任何 archive.org 網址。還沒有就寫「待續」）', type: 'textarea', required: true, placeholder: 'LISTEN NOW | clcseniors-261126' },
     { key: 'published', label: '公開（關閉＝草稿，只有後台看得到）', type: 'switch' }
   ];
   const sermonCategory = s => ({
@@ -104,7 +135,7 @@
         seriesId: s.id, order: cur?.order ?? Math.max(0, ...all.map(x => x.order || 0)) + 1,
         chapter: String(merged.chapter || ''), title: String(merged.title).trim(), verse: String(merged.verse || ''), desc: String(merged.desc || ''),
         date: merged.date || null, published: merged.published !== false,
-        parts: textToParts(merged.audioText ?? partsToText(cur?.parts), id, cur?.parts), ...stamp()
+        parts: await textToParts(merged.audioText ?? partsToText(cur?.parts), id, cur?.parts), ...stamp()
       };
       await fs.setDoc(fs.doc(db, COL_SERMONS, id), d);
     },

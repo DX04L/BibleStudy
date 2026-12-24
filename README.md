@@ -33,4 +33,4 @@
 
 ## 新增一篇講道
 
-後台選系列 →「＋ 新增講道」→ 填標題、經文、說明 → 貼 archive.org 的 mp3 網址（任何 archive.org 格式都會自動轉成穩定格式）→ 儲存。
+後台選系列 →「＋ 新增講道」→ 填標題、經文、說明 → 音檔欄填 archive.org 項目代號（例：`LISTEN NOW | clcseniors-261126`），儲存時會用 archive.org Metadata API 自動找出 mp3；也可以貼任何 archive.org 網址 → 儲存。
